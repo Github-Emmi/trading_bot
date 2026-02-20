@@ -83,6 +83,75 @@ python main.py
 # Docs available at http://localhost:8000/api/docs
 ```
 
+#### CLI Usage (Command-Line Interface)
+
+The Trading Bot includes a professional CLI for placing orders directly from the terminal.
+
+```bash
+# Show help and available commands
+python cli.py --help
+
+# Show current configuration
+python cli.py show-config
+
+# Place a MARKET order
+python cli.py place-market --symbol BTCUSDT --side BUY --quantity 0.001
+
+# Place a LIMIT order
+python cli.py place-limit --symbol ETHUSDT --side SELL --quantity 0.05 --price 2500
+
+# Get order details
+python cli.py get-order --symbol BTCUSDT --order-id 4879341234
+
+# List all open orders
+python cli.py get-open
+
+# List open orders for specific symbol
+python cli.py get-open --symbol BTCUSDT
+```
+
+**CLI Features:**
+- ✅ Interactive command-line interface using Typer
+- ✅ Real-time order placement (MARKET & LIMIT)
+- ✅ Input validation with helpful error messages
+- ✅ Colorized output with Rich formatting
+- ✅ Structured JSON logging
+- ✅ Full error handling and retry logic
+- ✅ Works on both testnet and mainnet (set in .env)
+
+**Example Output:**
+```
+📊 Creating MARKET order on TESTNET...
+   Symbol: BTCUSDT | Side: BUY | Quantity: 0.001
+
+┌─────────────────────────────────────────┐
+│ ✅ MARKET Order Created                  │
+│ Order ID: 4879341234                    │
+│ Status: FILLED                          │
+│ Executed: 0.001 BTC                     │
+└─────────────────────────────────────────┘
+
+┌─ Order Details ────────────────────────┐
+│ Field           │ Value                 │
+│ order_id        │ 4879341234            │
+│ symbol          │ BTCUSDT               │
+│ side            │ BUY                   │
+│ order_type      │ MARKET                │
+│ quantity        │ 0.001                 │
+│ executed_qty    │ 0.001                 │
+│ avg_price       │ 45123.45              │
+│ status          │ FILLED                │
+└──────────────────────────────────────────┘
+
+✅ Order placed successfully!
+📝 Check logs at: logs/trading_bot.log
+```
+
+**See Example Log Files:**
+- [MARKET Order Example](logs/MARKET_ORDER_EXAMPLE.md)
+- [LIMIT Order Example](logs/LIMIT_ORDER_EXAMPLE.md)
+- [All Logs](logs/trading_bot_examples.log)
+
 #### Frontend Setup
 ```bash
 # Navigate to frontend directory
@@ -125,7 +194,7 @@ docker-compose logs -f backend
 docker-compose logs -f mongodb
 ```
 
-#### Backend on Render
+<!-- #### Backend on Render
 1. Push code to GitHub repository
 2. Create new Web Service on Render
 3. Connect GitHub repository
@@ -143,7 +212,7 @@ docker-compose logs -f mongodb
 2. Import project on Vercel
 3. Configure environment:
    - `NEXT_PUBLIC_API_URL=https://your-render-backend.onrender.com`
-4. Deploy
+4. Deploy -->
 
 ## 📚 API Documentation
 
@@ -271,7 +340,214 @@ Response:
 GET /api/account/positions?symbol=BTCUSDT
 ```
 
-## 🔒 Security Features
+## � CLI Documentation
+
+The Trading Bot CLI provides a professional command-line interface for trading on Binance Futures Testnet.
+
+### CLI Commands Reference
+
+#### Place Market Order
+```bash
+python cli.py place-market --symbol BTCUSDT --side BUY --quantity 0.001
+```
+
+**Parameters:**
+- `--symbol`: Trading pair (required) - e.g., BTCUSDT, ETHUSDT
+- `--side`: BUY or SELL (required)
+- `--quantity`: Order quantity (required, must be > 0)
+
+**Output:**
+- ✅ Order details in formatted table
+- ✅ Execution price and status for MARKET orders
+- Log entry in `logs/trading_bot.log`
+
+---
+
+#### Place Limit Order
+```bash
+python cli.py place-limit --symbol ETHUSDT --side SELL --quantity 0.05 --price 2500
+```
+
+**Parameters:**
+- `--symbol`: Trading pair (required) - e.g., BTCUSDT, ETHUSDT
+- `--side`: BUY or SELL (required)
+- `--quantity`: Order quantity (required, must be > 0)
+- `--price`: Limit price (required, must be > 0)
+
+**Output:**
+- ✅ Order details in formatted table
+- ✅ Limit price and order status
+- Log entry in `logs/trading_bot.log`
+
+---
+
+#### Get Order Details
+```bash
+python cli.py get-order --symbol BTCUSDT --order-id 4879341234
+```
+
+**Parameters:**
+- `--symbol`: Trading pair (required)
+- `--order-id`: Order ID number (required)
+
+**Returns:**
+- ✅ Complete order information (status, filled qty, avg price, etc.)
+
+---
+
+#### List Open Orders
+```bash
+python cli.py get-open
+python cli.py get-open --symbol BTCUSDT
+```
+
+**Parameters:**
+- `--symbol`: Optional filter by trading pair
+
+**Output:**
+- ✅ Table with all open orders
+- Columns: Order ID, Symbol, Side, Type, Quantity, Price, Status
+
+---
+
+#### Show Configuration
+```bash
+python cli.py show-config
+```
+
+**Displays:**
+- Current environment (testnet/mainnet)
+- API endpoints and ports
+- Logging configuration
+- Rate limiting settings
+
+---
+
+### CLI Error Handling
+
+The CLI includes comprehensive error handling:
+
+| Error | Cause | Resolution |
+|-------|-------|-----------|
+| **Validation Error** | Invalid input (symbol, side, quantity, price) | Check parameter format and values |
+| **Binance API Error** | API rejection (insufficient balance, invalid pair) | Check API response code and message |
+| **Connection Error** | Network unreachable | Verify internet connection |
+| **Timeout Error** | Request took too long | Retry after a moment |
+| **Rate Limit** | Too many requests | Built-in backoff handled automatically |
+
+**Example Error Output:**
+```
+❌ Validation Error
+Price required and must be > 0 for LIMIT orders
+```
+
+---
+
+### CLI Environment Variables
+
+CLI inherits settings from `.env`:
+
+```bash
+# Testnet (default - safest for testing)
+ENVIRONMENT=testnet
+
+# Mainnet (production trading - requires caution)
+ENVIRONMENT=mainnet
+
+# Binance credentials
+BINANCE_API_KEY=your_api_key_here
+BINANCE_SECRET_KEY=your_secret_key_here
+
+# Logging
+LOG_LEVEL=INFO            # DEBUG, INFO, WARNING, ERROR, CRITICAL
+```
+
+---
+
+### CLI Usage Examples
+
+**Example 1: Place a MARKET BUY order on BTCUSDT**
+```bash
+python cli.py place-market --symbol BTCUSDT --side BUY --quantity 0.001
+```
+
+**Example 2: Place a LIMIT SELL order on ETHUSDT**
+```bash
+python cli.py place-limit --symbol ETHUSDT --side SELL --quantity 0.05 --price 2500
+```
+
+**Example 3: Check order status**
+```bash
+python cli.py get-order --symbol BTCUSDT --order-id 4879341234
+```
+
+**Example 4: View all open orders**
+```bash
+python cli.py get-open
+```
+
+**Example 5: Check only open orders for BTCUSDT**
+```bash
+python cli.py get-open --symbol BTCUSDT
+```
+
+---
+
+### Logging Output
+
+All CLI commands are logged to `logs/trading_bot.log` with:
+- ✅ Timestamp
+- ✅ Log level (INFO, ERROR, WARNING)
+- ✅ Request parameters
+- ✅ Response status
+- ✅ Order execution details
+
+**Example Log Entry:**
+```json
+{
+  "timestamp": "2026-02-20T14:32:45.123456",
+  "level": "INFO",
+  "logger": "app.cli",
+  "message": "Creating MARKET order on testnet...",
+  "extra_fields": {
+    "symbol": "BTCUSDT",
+    "side": "BUY",
+    "order_type": "MARKET",
+    "quantity": 0.001
+  }
+}
+```
+
+---
+
+### Troubleshooting
+
+**Q: "No module named 'typer'"**
+```bash
+# Solution: Install requirements
+pip install -r requirements.txt
+```
+
+**Q: "Invalid API key or signature"**
+```bash
+# Solution: Verify .env credentials
+cat backend/.env
+```
+
+**Q: "Rate limit exceeded"**
+```bash
+# Solution: CLI auto-waits. Alternatively, wait 1 minute before retrying.
+```
+
+**Q: CLI shows "Connection error"**
+```bash
+# Solution: Check internet connection and Binance API status
+curl https://testnet.binancefuture.com/fapi/v1/ping
+```
+
+---
+
+## �🔒 Security Features
 
 ### API Key Management
 - **Never commit .env files** to version control
@@ -315,192 +591,6 @@ Infrastructure Layer (Binance Client)
 - **Factory Pattern**: App creation via `create_app()`
 - **DTO Pattern**: Request/Response models via Pydantic
 
-### Async-First Design
-- All I/O operations are async
-- httpx connection pooling
-- Non-blocking order processing
-- Efficient resource utilization
-
-## 🗄️ Database Schema (MongoDB)
-
-### Collections
-
-#### orders
-```javascript
-{
-  _id: ObjectId,
-  user_id: String,
-  order_id: Number,
-  symbol: String,
-  side: "BUY" | "SELL",
-  order_type: "MARKET" | "LIMIT",
-  quantity: Number,
-  price: Number,
-  executed_qty: Number,
-  status: String,
-  created_at: Date,
-  updated_at: Date
-}
-```
-
-#### positions
-```javascript
-{
-  _id: ObjectId,
-  user_id: String,
-  symbol: String,
-  position_amt: Number,
-  entry_price: Number,
-  mark_price: Number,
-  unrealized_profit: Number,
-  updated_at: Date
-}
-```
-
-#### trading_sessions
-```javascript
-{
-  _id: ObjectId,
-  user_id: String,
-  session_start: Date,
-  total_trades: Number,
-  total_profit_loss: Number,
-  session_end: Date
-}
-```
-
-## 🔧 Configuration
-
-### Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `ENVIRONMENT` | testnet or mainnet | testnet |
-| `BINANCE_API_KEY` | Binance API Key | Required |
-| `BINANCE_SECRET_KEY` | Binance Secret Key | Required |
-| `LOG_LEVEL` | DEBUG, INFO, WARNING, ERROR | INFO |
-| `MONGODB_URL` | MongoDB connection string | localhost:27017 |
-| `API_HOST` | API host | 0.0.0.0 |
-| `API_PORT` | API port | 8000 |
-| `RATE_LIMIT_ORDERS_PER_MINUTE` | Orders per minute | 100 |
-| `BINANCE_REQUEST_TIMEOUT` | Request timeout (s) | 30 |
-| `MAX_RETRIES` | Retry attempts | 3 |
-
-## 📈 Monitoring & Logging
-
-### Log Output
-```json
-{
-  "timestamp": "2024-02-19T10:30:45.123Z",
-  "level": "INFO",
-  "logger": "app.services.order_service",
-  "message": "Creating order",
-  "extra_fields": {
-    "symbol": "BTCUSDT",
-    "side": "BUY",
-    "quantity": 0.001
-  }
-}
-```
-
-### Log Files
-- Location: `backend/logs/trading_bot.log`
-- Format: JSON (structured for easy parsing)
-- Levels: DEBUG, INFO, WARNING, ERROR, CRITICAL
-
-### Health Checks
-- API Health: `/health`
-- Binance Health: `/health/binance`
-- Kubernetes Readiness: `/readiness`
-
-## 🚢 Deployment Checklist
-
-- [ ] Set `ENVIRONMENT=mainnet` for production
-- [ ] Configure `BINANCE_API_KEY` and `BINANCE_SECRET_KEY`
-- [ ] Set up MongoDB with proper authentication
-- [ ] Configure CORS for frontend domain
-- [ ] Enable HTTPS on all endpoints
-- [ ] Set up rate limiting
-- [ ] Configure error tracking (Sentry, etc.)
-- [ ] Set up monitoring/alerts
-- [ ] Test with testnet first
-- [ ] Verify all health checks pass
-- [ ] Set up database backups
-- [ ] Configure log retention
-
-## 🔄 Future Enhancements
-
-### Short Term
-- [x] Market & Limit orders
-- [ ] Stop-Loss & Take-Profit
-- [ ] OCO (One-Cancels-Other) orders
-- [ ] Position management UI
-
-### Medium Term
-- [ ] WebSocket market streams
-- [ ] Real-time price charts
-- [ ] Trading signals/alerts
-- [ ] User authentication & multi-account
-- [ ] Trading history analytics
-- [ ] Performance metrics dashboard
-
-### Long Term
-- [ ] Machine learning trade signals
-- [ ] Automated trading strategies
-- [ ] Risk management module
-- [ ] Multi-exchange support
-- [ ] Mobile app
-- [ ] Community features
-
-## 🐛 Troubleshooting
-
-### Backend Issues
-
-**ModuleNotFoundError: No module named 'fastapi'**
-```bash
-pip install -r backend/requirements.txt
-```
-
-**Connection refused to Binance API**
-- Check internet connection
-- Verify `BINANCE_API_KEY` and `BINANCE_SECRET_KEY`
-- Ensure correct environment (testnet/mainnet)
-
-**Rate limit exceeded**
-- Reduce order frequency
-- Check `RATE_LIMIT_ORDERS_PER_MINUTE` setting
-
-### Frontend Issues
-
-**API connection refused**
-- Verify backend is running
-- Check `NEXT_PUBLIC_API_URL` in `.env.local`
-- Verify CORS settings in FastAPI app
-
-**React Query errors**
-- Clear cache and try again
-- Check browser console for detailed errors
-
-## 📧 Support & Documentation
-
-- **API Docs**: http://localhost:8000/api/docs
-- **Binance API**: https://binance-docs.github.io/apidocs/futures/en/
-- **FastAPI Docs**: https://fastapi.tiangolo.com/
-- **Next.js Docs**: https://nextjs.org/docs
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
----
 
 **Version**: 1.0.0  
 **Last Updated**: February 2024  

@@ -2,7 +2,7 @@
  * Frontend root layout
  */
 
-import './styles/globals.css';
+import '../styles/globals.css';
 import Layout from '@/components/Layout';
 import { ReactQueryProvider } from '@/providers/ReactQueryProvider';
 
